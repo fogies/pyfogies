@@ -3,7 +3,6 @@ import dataclasses
 import os
 import pathlib
 import subprocess
-from typing import cast
 
 from invoke.context import Context
 from invoke.runners import Result
@@ -104,6 +103,4 @@ def command_run(
             in_stream=None if command_params.in_stream else False,
         )
 
-    # invoke's Context.run() returns None when run with disown=True.
-    # Ensure future revisions to this code never introduce the parameter.
-    return cast(Result, result)
+    return result
