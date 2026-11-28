@@ -7,7 +7,7 @@ authors = [
     {name = "James Fogarty",email = "jayfo@users.noreply.github.com"}
 ]
 readme = "README.md"
-requires-python = ">=3.14,<4.0"
+requires-python = ">=3.15,<4.0"
 
 [tool.poetry]
 packages = [
@@ -54,12 +54,12 @@ types-requests = "~2.33.0.20260712"
 
 [tool.basedpyright]
 typeCheckingMode = "recommended"
-pythonVersion = "3.14"
+pythonVersion = "3.15"
 include = ["src", "tasks", "tests"]
 allowedUntypedLibraries = ["invoke"]
 
 [tool.black]
-target-version = ["py314"]
+target-version = ["py315"]
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
