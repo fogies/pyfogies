@@ -46,7 +46,7 @@ basedpyright = "^1.36.1"
 black = "~26.5.1" # Black does not semver.
 boto3-stubs = {extras = ["ec2", "ecs", "elbv2", "iam", "logs", "s3", "sts"], version = "^1.43.70"}
 invoke = "^2.2.1"
-isort = "^8.0.1"
+isort = "^9.0.2"
 poetry = "^2.2.1"
 pytest = "^9.0.2"
 semver = "^3.0.4"
