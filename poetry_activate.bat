@@ -28,7 +28,7 @@ echo.
 
 REM Ensure dependencies are installed.
 REM Sync to ensure the environment cannot hide a dependency that is not declared.
-py -m poetry install --sync
+py -m poetry sync
 
 REM Use Poetry to get the activation command.
 for /f "tokens=* usebackq" %%i in (`py -m poetry env activate`) do set POETRY_ACTIVATE=%%i
