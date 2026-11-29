@@ -70,15 +70,6 @@ def _green(text: str) -> str:
     return "\x1b[32m" + text + "\x1b[0m"
 
 
-def _garbled(text: str) -> str:
-    """Decode text as it is on Windows when the locale is not UTF-8.
-
-    claude-sync prints UTF-8, and its symbols (e.g., a tick) come out as other
-    characters, which is also how a pytest run on Windows sees them.
-    """
-    return text.encode("utf-8").decode("cp1252")
-
-
 def _push_had_errors(output: str) -> bool:
     return _had_errors(command="push", output=output)
 
@@ -463,7 +454,6 @@ def test_claude_sync_list_conflicts_is_read_as_it_is_printed(
         (_REBUILT, False, True),
         (_green("✓") + " Already up to date\n\n" + _REBUILT, False, True),
         (_PULL_WITH_A_CONFLICT_AND_AN_ERROR + _REBUILT, True, True),
-        (_garbled(_PULL_WITH_A_CONFLICT_AND_AN_ERROR + _REBUILT), True, True),
         # A pull that downloaded, but did not go on to rebuild the history.
         (_green("✓") + " Pull complete: 2 downloaded\n", False, False),
     ],
@@ -471,7 +461,6 @@ def test_claude_sync_list_conflicts_is_read_as_it_is_printed(
         "nothing to download",
         "up to date",
         "conflict and error",
-        "conflict and error, decoded as cp1252",
         "stopped",
     ],
 )
@@ -486,12 +475,10 @@ def test_pull_output_is_understood(output: str, errors: bool, finished: bool) ->
     [
         ("\r" + _green("✓") + " No changes to push\n\n", False),
         (_PUSH_WITH_AN_ERROR, True),
-        (_garbled(_PUSH_WITH_AN_ERROR), True),
     ],
     ids=[
         "no changes",
         "uploads, a delete and an error",
-        "uploads, a delete and an error, decoded as cp1252",
     ],
 )
 def test_push_output_is_understood(output: str, errors: bool) -> None:

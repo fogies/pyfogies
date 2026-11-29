@@ -21,7 +21,6 @@ other way makes them differ from it.
 import dataclasses
 import hashlib
 import json
-import locale
 import os
 import pathlib
 import re
@@ -71,14 +70,9 @@ _KEY_FILE_NAME = "age-key.txt"
 def _symbol(symbol: str) -> str:
     """Return the pattern of a symbol that begins a line, and the space after it.
 
-    claude-sync prints it as UTF-8, which reaches here decoded as the locale
-    decodes bytes (e.g., cp1252 on Windows, unless it is UTF-8), so it is also
-    matched as that.
+    claude-sync prints it as UTF-8, which command_run decodes as UTF-8.
     """
-    variants = {symbol}
-    for encoding in {"cp1252", locale.getpreferredencoding(False)}:
-        variants.add(symbol.encode("utf-8").decode(encoding, errors="replace"))
-    return "(?:{}) ".format("|".join(re.escape(v) for v in sorted(variants)))
+    return "{} ".format(re.escape(symbol))
 
 
 _DONE = _symbol("✓")
