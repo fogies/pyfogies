@@ -31,7 +31,7 @@ def _pep440_version() -> str:
     """
     installed_version = importlib.metadata.version("fogies")
 
-    if _FINAL_RELEASE_RE.match(installed_version) or _DEV_RELEASE_RE.match(
+    if _FINAL_RELEASE_RE.fullmatch(installed_version) or _DEV_RELEASE_RE.fullmatch(
         installed_version
     ):
         return installed_version
@@ -47,7 +47,7 @@ def _semver_version() -> str:
     """The installed pyfogies version, as SemVer (e.g. "0.0.0-dev.6")."""
     pep440_version = _pep440_version()
 
-    dev_release_match = _DEV_RELEASE_RE.match(pep440_version)
+    dev_release_match = _DEV_RELEASE_RE.fullmatch(pep440_version)
     if dev_release_match:
         return "{}-dev.{}".format(
             dev_release_match.group("base"), dev_release_match.group("dev")
