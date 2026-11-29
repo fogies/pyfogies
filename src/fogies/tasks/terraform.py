@@ -1,8 +1,9 @@
 """Generic tasks for applying and destroying a Terraform configuration."""
 
 import pathlib
+from collections.abc import Callable
 from contextlib import ExitStack
-from typing import Callable, cast
+from typing import cast
 
 from invoke.collection import Collection
 from invoke.context import Context

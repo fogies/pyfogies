@@ -2,8 +2,9 @@
 Tasks for building and publishing with Poetry.
 """
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable, cast
+from typing import cast
 
 from invoke.collection import Collection
 from invoke.context import Context

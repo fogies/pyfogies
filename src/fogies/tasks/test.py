@@ -5,7 +5,8 @@ Tasks for running tests.
 import os
 import pathlib
 import shutil
-from typing import Callable, cast
+from collections.abc import Callable
+from typing import cast
 
 from invoke.context import Context
 from invoke.tasks import Task, task
