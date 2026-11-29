@@ -14,13 +14,10 @@ redirects, belongs here rather than in each loader.
 import pathlib
 import tomllib
 from collections.abc import Callable
-from typing import TypeVar
 
 from pydantic import BaseModel
 
 from fogies.templates import ensure_from_template
-
-ConfigModel = TypeVar("ConfigModel", bound=BaseModel)
 
 _REDIRECT_KEY = "redirect"
 
@@ -79,7 +76,7 @@ def resolve_config_path(*, path: pathlib.Path) -> pathlib.Path:
     return target
 
 
-def load_config(
+def load_config[ConfigModel: BaseModel](
     *,
     path: pathlib.Path,
     model: type[ConfigModel],

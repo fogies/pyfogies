@@ -9,11 +9,8 @@ created, unless a retry actually happens.
 import pathlib
 from collections.abc import Callable
 from datetime import datetime
-from typing import TypeVar
 
 import tenacity
-
-_T = TypeVar("_T")
 
 
 def _log_retry(log_path: pathlib.Path) -> Callable[[tenacity.RetryCallState], None]:
@@ -34,11 +31,11 @@ def _log_retry(log_path: pathlib.Path) -> Callable[[tenacity.RetryCallState], No
     return log_it
 
 
-def retry_transient(
+def retry_transient[T](
     *,
     exceptions: type[BaseException] | tuple[type[BaseException], ...],
     log_path: pathlib.Path | None = None,
-) -> Callable[[Callable[[], _T]], Callable[[], _T]]:
+) -> Callable[[Callable[[], T]], Callable[[], T]]:
     """Retry profile for a flaky one-off operation, with no backoff."""
     return tenacity.retry(
         retry=tenacity.retry_if_exception_type(exceptions),
