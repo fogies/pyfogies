@@ -18,7 +18,9 @@ from fogies.tools.claude_desktop import (
 
 def _write_record(directory: pathlib.Path, name: str, record: object) -> None:
     directory.mkdir(parents=True, exist_ok=True)
-    _ = (directory / name).write_text(json.dumps(record), encoding="utf-8")
+    _ = (directory / name).write_text(
+        json.dumps(record), encoding="utf-8", newline="\n"
+    )
 
 
 def test_desktop_sessions_are_read_from_any_depth(tmp_path: pathlib.Path) -> None:
@@ -43,7 +45,9 @@ def test_desktop_sessions_skips_records_that_cannot_be_read(
     tmp_path: pathlib.Path,
 ) -> None:
     _write_record(tmp_path, "local_a.json", {"cliSessionId": "a"})
-    _ = (tmp_path / "local_bad.json").write_text("{not json", encoding="utf-8")
+    _ = (tmp_path / "local_bad.json").write_text(
+        "{not json", encoding="utf-8", newline="\n"
+    )
     _write_record(tmp_path, "local_list.json", ["cliSessionId"])
     _write_record(tmp_path, "local_number.json", {"cliSessionId": 5})
 

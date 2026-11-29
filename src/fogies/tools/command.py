@@ -93,6 +93,7 @@ def command_run(
     with cd_context:
         result = context.run(
             command_str,
+            encoding="utf-8",
             echo_stdin=command_params.echo_stdin,
             # "out" hides only stdout; invoke's False shows both streams.
             hide="out" if command_params.hide else False,

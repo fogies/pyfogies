@@ -50,7 +50,9 @@ def test_task_apply_and_destroy(
     try:
         _ = task_apply(Context())
         assert expected_file_path.exists()
-        assert expected_file_path.read_text().strip() == expected_content
+        assert (
+            expected_file_path.read_text(encoding="utf-8").strip() == expected_content
+        )
     finally:
         _ = task_destroy(Context())
         assert not expected_file_path.exists()
@@ -94,7 +96,10 @@ def test_task_apply_and_destroy_run_twice(
         for _ in range(2):
             _ = task_apply(Context())
             assert expected_file_path.exists()
-            assert expected_file_path.read_text().strip() == expected_content
+            assert (
+                expected_file_path.read_text(encoding="utf-8").strip()
+                == expected_content
+            )
             _ = task_destroy(Context())
             assert not expected_file_path.exists()
     finally:

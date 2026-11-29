@@ -54,7 +54,7 @@ def test_terraform_output_when_nothing_applied(
     """
     module_path = tmp_path / "module"
     module_path.mkdir()
-    _ = (module_path / "main.tf").write_text("")
+    _ = (module_path / "main.tf").write_text("", encoding="utf-8", newline="\n")
     command_params = CommandParams(in_stream=False, cwd=module_path)
 
     with terraform(

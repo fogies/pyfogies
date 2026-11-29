@@ -159,7 +159,7 @@ def _state_resources(*, bucket_name: str, region: str, key: str) -> list[object]
     except client.exceptions.NoSuchKey:
         return []
 
-    body = response["Body"].read().decode()
+    body = response["Body"].read().decode("utf-8")
     state_json = cast(dict[str, object], json.loads(body))
     return cast(list[object], state_json.get("resources", []))
 

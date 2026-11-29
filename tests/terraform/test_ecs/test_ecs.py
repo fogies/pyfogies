@@ -116,7 +116,7 @@ def _wait_for_ecs(alb: PyfogiesTestAlbSelfSignedOutput, pem_tmp: pathlib.Path) -
     """Poll the ALB until the ECS service is healthy and serving traffic."""
     verify: str | bool
     if alb.alb.certificate_pem is not None:
-        _ = pem_tmp.write_text(alb.alb.certificate_pem)
+        _ = pem_tmp.write_text(alb.alb.certificate_pem, encoding="utf-8", newline="\n")
         verify = str(pem_tmp)
     else:
         verify = True
@@ -183,7 +183,11 @@ def test_ecs_https_serves_nginx(
     verify: str | bool
     if pyfogies_test_alb_self_signed.alb.certificate_pem is not None:
         pem_path = tmp_path / "certificate.pem"
-        _ = pem_path.write_text(pyfogies_test_alb_self_signed.alb.certificate_pem)
+        _ = pem_path.write_text(
+            pyfogies_test_alb_self_signed.alb.certificate_pem,
+            encoding="utf-8",
+            newline="\n",
+        )
         verify = str(pem_path)
     else:
         verify = True

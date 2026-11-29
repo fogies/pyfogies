@@ -123,6 +123,8 @@ def pyfogies_test_alb_self_signed(
     ):
         assert tf_output.alb.certificate_pem is not None
         certificate_pem_path = tmp_path / "certificate.pem"
-        _ = certificate_pem_path.write_text(tf_output.alb.certificate_pem)
+        _ = certificate_pem_path.write_text(
+            tf_output.alb.certificate_pem, encoding="utf-8", newline="\n"
+        )
         _wait_for_alb(tf_output.alb.alb_dns_name, certificate_pem_path)
         yield tf_output

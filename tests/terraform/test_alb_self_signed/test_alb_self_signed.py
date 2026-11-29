@@ -68,7 +68,11 @@ def test_alb_https_reachable(
     """HTTPS is reachable and returns the fixed-response body containing the ALB ARN."""
     assert pyfogies_test_alb_self_signed.alb.certificate_pem is not None
     pem_path = tmp_path / "certificate.pem"
-    _ = pem_path.write_text(pyfogies_test_alb_self_signed.alb.certificate_pem)
+    _ = pem_path.write_text(
+        pyfogies_test_alb_self_signed.alb.certificate_pem,
+        encoding="utf-8",
+        newline="\n",
+    )
 
     https_response = requests.get(
         "https://{}".format(pyfogies_test_alb_self_signed.alb.alb_dns_name),

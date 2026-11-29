@@ -139,7 +139,7 @@ def spawn_new_terminal(context: Context) -> bool:
             shlex.join(command_line),
         ]
         _ = path_command.write_text(
-            "".join(line + "\n" for line in lines), encoding="utf-8"
+            "".join(line + "\n" for line in lines), encoding="utf-8", newline="\n"
         )
         path_command.chmod(path_command.stat().st_mode | stat.S_IXUSR)
 

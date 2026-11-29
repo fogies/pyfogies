@@ -108,7 +108,7 @@ def test_aws_environ_from_config_reads_selected_profile(
             "",
         ]
     )
-    _ = config_path.write_text(config_text, encoding="utf-8")
+    _ = config_path.write_text(config_text, encoding="utf-8", newline="\n")
 
     with aws_environ_from_config(
         config_path=config_path, profile_name="selected", raise_if_env_exists=False
@@ -133,7 +133,7 @@ def test_load_aws_profile_from_config_raises_for_missing_profile(
             "",
         ]
     )
-    _ = config_path.write_text(config_text, encoding="utf-8")
+    _ = config_path.write_text(config_text, encoding="utf-8", newline="\n")
 
     with pytest.raises(KeyError, match="not found"):
         _ = load_aws_profile_from_config(config_path=config_path, profile_name="test")
