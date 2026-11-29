@@ -47,14 +47,26 @@ class _TestAlbSelfSignedVars(BaseModel):
     tags: dict[str, str] = {}
 
 
-def _wait_for_alb(dns_name: str) -> None:
+def _wait_for_listener(*, url: str, verify: str) -> None:
+    """Poll *url* until it answers.
+
+    Any HTTP status counts as an answer; the tests assert on the responses.
+    """
     for attempt in ready_poll(
         exceptions=READY_POLL_EXCEPTIONS_HTTP, timing=READY_POLL_TIMING_LONG
     ):
         with attempt:
-            _ = requests.get(
-                "http://{}".format(dns_name), timeout=5, allow_redirects=False
-            )
+            _ = requests.get(url, verify=verify, timeout=5, allow_redirects=False)
+
+
+def _wait_for_alb(dns_name: str, certificate_pem_path: pathlib.Path) -> None:
+    """Wait until both the HTTP and the HTTPS listener respond."""
+    _wait_for_listener(
+        url="http://{}".format(dns_name), verify=str(certificate_pem_path)
+    )
+    _wait_for_listener(
+        url="https://{}".format(dns_name), verify=str(certificate_pem_path)
+    )
 
 
 @pytest.fixture(scope="session")
@@ -109,5 +121,8 @@ def pyfogies_test_alb_self_signed(
             output_model=PyfogiesTestAlbSelfSignedOutput,
         ) as tf_output,
     ):
-        _wait_for_alb(tf_output.alb.alb_dns_name)
+        assert tf_output.alb.certificate_pem is not None
+        certificate_pem_path = tmp_path / "certificate.pem"
+        _ = certificate_pem_path.write_text(tf_output.alb.certificate_pem)
+        _wait_for_alb(tf_output.alb.alb_dns_name, certificate_pem_path)
         yield tf_output
