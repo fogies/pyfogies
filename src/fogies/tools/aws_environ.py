@@ -1,7 +1,5 @@
 """Helpers for configuring AWS-related environment variables."""
 
-from __future__ import annotations
-
 import contextlib
 from collections.abc import Callable, Generator
 from pathlib import Path

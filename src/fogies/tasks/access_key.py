@@ -1,7 +1,5 @@
 """Tasks for managing IAM users and access keys."""
 
-from __future__ import annotations
-
 import contextlib
 import getpass
 from collections.abc import Callable, Generator

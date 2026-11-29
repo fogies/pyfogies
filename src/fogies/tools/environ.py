@@ -1,7 +1,5 @@
 """Context managers for temporary environment variable overrides."""
 
-from __future__ import annotations
-
 import contextlib
 import os
 from collections.abc import Mapping
