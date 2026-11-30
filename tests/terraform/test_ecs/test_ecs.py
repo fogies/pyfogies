@@ -68,7 +68,6 @@ def ecs_output(
     tmp_path = tmp_path_factory.mktemp("test-ecs")
     tfbackend_path = tmp_path / "test-ecs.tfbackend"
     tfvars_path = tmp_path / "test-ecs.tfvars.json"
-    pem_tmp = tmp_path / "certificate.pem"
 
     backend_config = pyfogies_test_backend[PyfogiesTestBackendStates.TEST_ECS]
 
@@ -108,19 +107,12 @@ def ecs_output(
             output_model=_TestEcsOutput,
         ) as output,
     ):
-        _wait_for_ecs(pyfogies_test_alb_self_signed, pem_tmp)
+        _wait_for_ecs(pyfogies_test_alb_self_signed)
         yield output
 
 
-def _wait_for_ecs(alb: PyfogiesTestAlbSelfSignedOutput, pem_tmp: pathlib.Path) -> None:
+def _wait_for_ecs(alb: PyfogiesTestAlbSelfSignedOutput) -> None:
     """Poll the ALB until the ECS service is healthy and serving traffic."""
-    verify: str | bool
-    if alb.alb.certificate_pem is not None:
-        _ = pem_tmp.write_text(alb.alb.certificate_pem, encoding="utf-8", newline="\n")
-        verify = str(pem_tmp)
-    else:
-        verify = True
-
     for attempt in ready_poll(
         exceptions=READY_POLL_EXCEPTIONS_HTTP,
         timing=READY_POLL_TIMING_LONG,
@@ -128,7 +120,7 @@ def _wait_for_ecs(alb: PyfogiesTestAlbSelfSignedOutput, pem_tmp: pathlib.Path) -
         with attempt:
             response = requests.get(
                 "https://{}".format(alb.alb.alb_dns_name),
-                verify=verify,
+                verify=str(alb.certificate_pem_path),
                 timeout=5,
                 allow_redirects=False,
             )
@@ -176,25 +168,12 @@ def test_ecs_output(ecs_output: _TestEcsOutput) -> None:
 def test_ecs_https_serves_nginx(
     ecs_output: _TestEcsOutput,
     pyfogies_test_alb_self_signed: PyfogiesTestAlbSelfSignedOutput,
-    tmp_path: pathlib.Path,
 ) -> None:
     """HTTPS request reaches the ECS service and nginx returns 200."""
     _ = ecs_output
-    verify: str | bool
-    if pyfogies_test_alb_self_signed.alb.certificate_pem is not None:
-        pem_path = tmp_path / "certificate.pem"
-        _ = pem_path.write_text(
-            pyfogies_test_alb_self_signed.alb.certificate_pem,
-            encoding="utf-8",
-            newline="\n",
-        )
-        verify = str(pem_path)
-    else:
-        verify = True
-
     response = requests.get(
         "https://{}".format(pyfogies_test_alb_self_signed.alb.alb_dns_name),
-        verify=verify,
+        verify=str(pyfogies_test_alb_self_signed.certificate_pem_path),
         timeout=5,
     )
     assert response.status_code == 200, "Expected 200 from nginx, got: {}".format(
