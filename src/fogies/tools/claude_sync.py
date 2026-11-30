@@ -35,7 +35,7 @@ from pydantic import BaseModel, ValidationError, field_validator
 from fogies.age_key import generate_age_key, validate_age_key
 from fogies.config import load_config, resolve_config_path
 from fogies.templates import claude_sync_toml_template_factory
-from fogies.tools.aws_environ import AwsProfile, load_aws_profile_from_config
+from fogies.tools.aws_environ import AwsProfile, aws_profile_from_config
 from fogies.tools.command import CommandParams, command_run
 from fogies.tools.go import go
 
@@ -591,8 +591,8 @@ def configure_claude_sync(
 
     # The key in the config, or a new one if it has none.
     config = load_claude_sync_config(path=claude_sync_config_path)
-    aws_profile = load_aws_profile_from_config(
-        config_path=aws_config_path, profile_name=config.aws_profile
+    aws_profile = aws_profile_from_config(
+        aws_config_path=aws_config_path, profile_name=config.aws_profile
     )
     generated_age_key = config.age_key is None
     age_key = generate_age_key() if config.age_key is None else config.age_key

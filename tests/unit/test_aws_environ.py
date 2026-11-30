@@ -19,7 +19,7 @@ from fogies.tools.aws_environ import (
     AwsProfile,
     aws_environ_from_config,
     aws_environ_from_profile,
-    load_aws_profile_from_config,
+    aws_profile_from_config,
 )
 from tasks.paths import SECRETS_AWS_PATH
 from tests.pyfogies_tests_config import PyfogiesTestsConfig
@@ -32,8 +32,8 @@ def test_aws_environ_from_profile_sets_variables(
     monkeypatch.delenv("AWS_ACCESS_KEY_ID", raising=False)
     monkeypatch.delenv("AWS_SECRET_ACCESS_KEY", raising=False)
 
-    profile = load_aws_profile_from_config(
-        config_path=SECRETS_AWS_PATH, profile_name=pyfogies_test_config.aws.profile
+    profile = aws_profile_from_config(
+        aws_config_path=SECRETS_AWS_PATH, profile_name=pyfogies_test_config.aws.profile
     )
 
     with aws_environ_from_profile(profile=profile, raise_if_env_exists=False) as env:
@@ -91,11 +91,11 @@ def test_aws_environ_from_config_reads_selected_profile(
     monkeypatch.delenv("AWS_ACCESS_KEY_ID", raising=False)
     monkeypatch.delenv("AWS_SECRET_ACCESS_KEY", raising=False)
 
-    profile = load_aws_profile_from_config(
-        config_path=SECRETS_AWS_PATH, profile_name=pyfogies_test_config.aws.profile
+    profile = aws_profile_from_config(
+        aws_config_path=SECRETS_AWS_PATH, profile_name=pyfogies_test_config.aws.profile
     )
 
-    config_path = tmp_path / "test_aws_environ.toml"
+    aws_config_path = tmp_path / "test_aws_environ.toml"
     config_text = "\n".join(
         [
             "[decoy]",
@@ -108,10 +108,12 @@ def test_aws_environ_from_config_reads_selected_profile(
             "",
         ]
     )
-    _ = config_path.write_text(config_text, encoding="utf-8", newline="\n")
+    _ = aws_config_path.write_text(config_text, encoding="utf-8", newline="\n")
 
     with aws_environ_from_config(
-        config_path=config_path, profile_name="selected", raise_if_env_exists=False
+        aws_config_path=aws_config_path,
+        profile_name="selected",
+        raise_if_env_exists=False,
     ) as env:
         assert env.profile == "selected"
         assert env.aws_access_key_id == profile.aws_access_key_id
@@ -120,11 +122,11 @@ def test_aws_environ_from_config_reads_selected_profile(
     assert "AWS_ACCESS_KEY_ID" not in os.environ
 
 
-def test_load_aws_profile_from_config_raises_for_missing_profile(
+def test_aws_profile_from_config_raises_for_missing_profile(
     tmp_path: Path,
 ) -> None:
-    """load_aws_profile_from_config raises KeyError when the profile isn't in the file."""
-    config_path = tmp_path / "config.toml"
+    """aws_profile_from_config raises KeyError when the profile isn't in the file."""
+    aws_config_path = tmp_path / "config.toml"
     config_text = "\n".join(
         [
             "[other]",
@@ -133,23 +135,27 @@ def test_load_aws_profile_from_config_raises_for_missing_profile(
             "",
         ]
     )
-    _ = config_path.write_text(config_text, encoding="utf-8", newline="\n")
+    _ = aws_config_path.write_text(config_text, encoding="utf-8", newline="\n")
 
     with pytest.raises(KeyError, match="not found"):
-        _ = load_aws_profile_from_config(config_path=config_path, profile_name="test")
+        _ = aws_profile_from_config(
+            aws_config_path=aws_config_path, profile_name="test"
+        )
 
 
-def test_load_aws_profile_from_config_raises_for_missing_file(
+def test_aws_profile_from_config_raises_for_missing_file(
     tmp_path: Path,
 ) -> None:
-    """load_aws_profile_from_config creates a template and raises, rather than reading it."""
-    config_path = tmp_path / "config.toml"
-    assert not config_path.exists()
+    """aws_profile_from_config creates a template and raises, rather than reading it."""
+    aws_config_path = tmp_path / "config.toml"
+    assert not aws_config_path.exists()
 
     with pytest.raises(FileNotFoundError, match="was not found"):
-        _ = load_aws_profile_from_config(config_path=config_path, profile_name="test")
+        _ = aws_profile_from_config(
+            aws_config_path=aws_config_path, profile_name="test"
+        )
 
-    assert config_path.exists()
+    assert aws_config_path.exists()
 
 
 @pytest.mark.parametrize(

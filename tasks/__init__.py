@@ -36,7 +36,7 @@ namespace.add_task(
 )
 namespace.add_task(fogies.tasks.lint.get_task_lint())
 namespace.add_collection(
-    fogies.tasks.poetry.get_collection(secrets_poetry_path=SECRETS_POETRY_PATH)
+    fogies.tasks.poetry.get_collection(poetry_config_path=SECRETS_POETRY_PATH)
 )
 namespace.add_collection(
     fogies.tasks.claude_code.get_collection(
