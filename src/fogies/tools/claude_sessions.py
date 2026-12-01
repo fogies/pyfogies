@@ -9,7 +9,7 @@ one in a line.
 import datetime
 import pathlib
 
-from claude_agent_sdk import SDKSessionInfo
+lazy from claude_agent_sdk import SDKSessionInfo
 
 # Longest title shown in a line describing a session.
 _TITLE_LENGTH = 60

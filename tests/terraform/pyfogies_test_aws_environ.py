@@ -15,7 +15,7 @@ def pyfogies_test_aws_environ(
 ) -> Iterator[AwsEnviron]:
     """Set AWS credentials from the configured profile; yield the active environment."""
     with aws_environ_from_config(
-        config_path=SECRETS_AWS_PATH,
+        aws_config_path=SECRETS_AWS_PATH,
         profile_name=pyfogies_test_config.aws.profile,
         raise_if_env_exists=False,
     ) as aws_env:

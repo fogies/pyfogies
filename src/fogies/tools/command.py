@@ -3,7 +3,6 @@ import dataclasses
 import os
 import pathlib
 import subprocess
-from typing import cast
 
 from invoke.context import Context
 from invoke.runners import Result
@@ -94,6 +93,7 @@ def command_run(
     with cd_context:
         result = context.run(
             command_str,
+            encoding="utf-8",
             echo_stdin=command_params.echo_stdin,
             # "out" hides only stdout; invoke's False shows both streams.
             hide="out" if command_params.hide else False,
@@ -104,6 +104,4 @@ def command_run(
             in_stream=None if command_params.in_stream else False,
         )
 
-    # invoke's Context.run() returns None when run with disown=True.
-    # Ensure future revisions to this code never introduce the parameter.
-    return cast(Result, result)
+    return result

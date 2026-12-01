@@ -33,7 +33,7 @@ def test_ensure_from_template_leaves_existing_file_untouched(
 ) -> None:
     path = tmp_path / "nested" / "config.toml"
     path.parent.mkdir(parents=True)
-    _ = path.write_text("original", encoding="utf-8")
+    _ = path.write_text("original", encoding="utf-8", newline="\n")
 
     def _fail() -> str:
         raise AssertionError(

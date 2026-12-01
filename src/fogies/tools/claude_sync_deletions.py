@@ -33,8 +33,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Annotated, Literal
 
-from claude_agent_sdk import delete_session
 from pydantic import AfterValidator, BaseModel, Field, ValidationError
+lazy from claude_agent_sdk import delete_session
 
 from fogies.tools.boto import S3PreconditionFailed, s3_get_object, s3_put_object
 from fogies.tools.claude_sync import claude_directory, require_claude_sync_directory

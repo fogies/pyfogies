@@ -4,10 +4,10 @@ import pathlib
 from collections.abc import Callable
 from typing import cast
 
-from claude_agent_sdk import list_sessions
 from invoke.collection import Collection
 from invoke.context import Context
 from invoke.tasks import Task, task
+lazy from claude_agent_sdk import list_sessions
 
 from fogies.tasks.terminal import spawn_new_terminal
 from fogies.tools.aws_environ import aws_environ_from_config
@@ -146,7 +146,7 @@ def get_task_delete(
 
         config = load_claude_sync_config(path=claude_sync_config_path)
         with aws_environ_from_config(
-            config_path=aws_config_path,
+            aws_config_path=aws_config_path,
             profile_name=config.aws_profile,
             raise_if_env_exists=False,
         ):
@@ -260,7 +260,7 @@ def get_task_sync(
             def sync_deletions_after_pull() -> None:
                 config = load_claude_sync_config(path=claude_sync_config_path)
                 with aws_environ_from_config(
-                    config_path=aws_config_path,
+                    aws_config_path=aws_config_path,
                     profile_name=config.aws_profile,
                     raise_if_env_exists=False,
                 ):

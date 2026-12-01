@@ -113,11 +113,13 @@ def _write_session(project: str, session_id: str, *, subagents: bool = False) ->
     """Write a session's transcript, and optionally its subagents' directory."""
     directory = claude_directory() / "projects" / project
     directory.mkdir(parents=True, exist_ok=True)
-    _ = (directory / (session_id + ".jsonl")).write_text("{}\n", encoding="utf-8")
+    _ = (directory / (session_id + ".jsonl")).write_text(
+        "{}\n", encoding="utf-8", newline="\n"
+    )
     if subagents:
         subagent = directory / session_id / "subagents" / "agent.jsonl"
         subagent.parent.mkdir(parents=True)
-        _ = subagent.write_text("{}\n", encoding="utf-8")
+        _ = subagent.write_text("{}\n", encoding="utf-8", newline="\n")
 
 
 def _exists(project: str, session_id: str) -> bool:
@@ -135,7 +137,7 @@ def _write_marker(project: str, name: str, text: str) -> None:
     directory = claude_directory() / "projects" / project
     directory.mkdir(parents=True, exist_ok=True)
     _ = (directory / (name + ".desktop-released.json")).write_text(
-        text, encoding="utf-8"
+        text, encoding="utf-8", newline="\n"
     )
 
 

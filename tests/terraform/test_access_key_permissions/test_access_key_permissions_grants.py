@@ -22,8 +22,6 @@ with. SimulatePrincipalPolicy evaluates the real, currently-attached
 policy immediately and authoritatively, with no such propagation delay.
 """
 
-from __future__ import annotations
-
 import pathlib
 
 import pytest

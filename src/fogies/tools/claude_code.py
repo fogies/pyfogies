@@ -80,7 +80,7 @@ class _ClaudeCode:
         is its answer rather than a failure, and is left to the caller to report.
         """
         command = [str(self._path), "auth", "status", "--text"]
-        result = subprocess.run(command, capture_output=True, text=True)
+        result = subprocess.run(command, capture_output=True, encoding="utf-8")
         if result.returncode not in (0, 1):
             raise subprocess.CalledProcessError(
                 result.returncode, command, result.stdout, result.stderr

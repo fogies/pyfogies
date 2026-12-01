@@ -43,7 +43,9 @@ def test_terraform_tfvars(tmp_path: pathlib.Path) -> None:
         variables=Vars(key="value"),
     ) as var_path:
         assert var_path.exists()
-        assert Vars.model_validate_json(var_path.read_text()) == Vars(key="value")
+        assert Vars.model_validate_json(var_path.read_text(encoding="utf-8")) == Vars(
+            key="value"
+        )
 
     assert not path.exists()
 
@@ -110,7 +112,10 @@ def test_terraform_init_apply_output_destroy(tmp_path: pathlib.Path) -> None:
         try:
             assert apply_result.exited == 0
             assert expected_file_path.exists()
-            assert expected_file_path.read_text().strip() == expected_file_content
+            assert (
+                expected_file_path.read_text(encoding="utf-8").strip()
+                == expected_file_content
+            )
 
             tool_output = tf.output(
                 command_params=command_params,
@@ -177,7 +182,10 @@ def test_terraform_apply_resolves_relative_tfvars_path(
         try:
             assert apply_result.exited == 0
             assert expected_file_path.exists()
-            assert expected_file_path.read_text().strip() == expected_file_content
+            assert (
+                expected_file_path.read_text(encoding="utf-8").strip()
+                == expected_file_content
+            )
         finally:
             destroy_result = tf.destroy(
                 command_params=command_params,
@@ -223,7 +231,10 @@ def test_terraform_entry_exit(tmp_path: pathlib.Path) -> None:
         ) as tf,
     ):
         assert expected_file_path.exists()
-        assert expected_file_path.read_text().strip() == expected_file_content
+        assert (
+            expected_file_path.read_text(encoding="utf-8").strip()
+            == expected_file_content
+        )
 
         tool_output = tf.output(
             command_params=command_params,
@@ -270,7 +281,10 @@ def test_terraform_output(tmp_path: pathlib.Path) -> None:
         ) as tool_output,
     ):
         assert expected_file_path.exists()
-        assert expected_file_path.read_text().strip() == expected_file_content
+        assert (
+            expected_file_path.read_text(encoding="utf-8").strip()
+            == expected_file_content
+        )
 
         assert isinstance(tool_output, _ToolOutput)
         assert tool_output == expected_output

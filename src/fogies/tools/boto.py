@@ -1,7 +1,5 @@
 """Generic boto3-based tools, not specific to any particular use case."""
 
-from __future__ import annotations
-
 import json
 from dataclasses import dataclass
 from typing import TYPE_CHECKING

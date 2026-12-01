@@ -1,7 +1,5 @@
 """Helpers for configuring AWS-related environment variables."""
 
-from __future__ import annotations
-
 import contextlib
 from collections.abc import Callable, Generator
 from pathlib import Path
@@ -51,7 +49,7 @@ AwsEnvironContextManager = contextlib.AbstractContextManager[AwsEnviron]
 AwsEnvironFactory = Callable[[], AwsEnvironContextManager]
 
 
-def load_aws_profile_from_config(config_path: Path, profile_name: str) -> AwsProfile:
+def aws_profile_from_config(aws_config_path: Path, profile_name: str) -> AwsProfile:
     """Return AWS profile loaded from an AWS config file.
 
     The file is expected to contain a table for each profile, for example:
@@ -65,7 +63,7 @@ def load_aws_profile_from_config(config_path: Path, profile_name: str) -> AwsPro
     before it is used.
     """
     aws_config = load_config(
-        path=config_path,
+        path=aws_config_path,
         model=_AwsConfig,
         template_factory=aws_toml_template_factory,
     )
@@ -76,7 +74,7 @@ def load_aws_profile_from_config(config_path: Path, profile_name: str) -> AwsPro
         raise KeyError(
             "AWS profile '{}' not found in '{}'".format(
                 profile_name,
-                config_path,
+                aws_config_path,
             )
         ) from exc
 
@@ -164,14 +162,14 @@ def aws_environ_from_profile(
 @contextlib.contextmanager
 def aws_environ_from_config(
     *,
-    config_path: Path,
+    aws_config_path: Path,
     profile_name: str,
     raise_if_env_exists: bool,
     raise_if_env_changed: bool = True,
 ) -> Generator[AwsEnviron]:
     """Context manager that applies AWS variables read from an AWS config file.
 
-    The *config_path* parameter specifies the AWS config file to read. The
+    The *aws_config_path* parameter specifies the AWS config file to read. The
     *profile_name* parameter specifies the AWS profile name, which is mapped
     to a ``[<name>]`` table in the config file. See aws_environ_from_profile()
     for credential validation and for raise_if_env_exists/raise_if_env_changed
@@ -180,8 +178,8 @@ def aws_environ_from_config(
     Yields an :class:`AwsEnviron` describing which profile, account ID, IAM
     username, and key ID are active.
     """
-    aws_profile = load_aws_profile_from_config(
-        config_path=config_path, profile_name=profile_name
+    aws_profile = aws_profile_from_config(
+        aws_config_path=aws_config_path, profile_name=profile_name
     )
     with aws_environ_from_profile(
         profile=aws_profile,

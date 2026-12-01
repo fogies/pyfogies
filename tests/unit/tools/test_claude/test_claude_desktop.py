@@ -18,7 +18,9 @@ from fogies.tools.claude_desktop import (
 
 def _write_record(directory: pathlib.Path, name: str, record: object) -> None:
     directory.mkdir(parents=True, exist_ok=True)
-    _ = (directory / name).write_text(json.dumps(record), encoding="utf-8")
+    _ = (directory / name).write_text(
+        json.dumps(record), encoding="utf-8", newline="\n"
+    )
 
 
 def test_desktop_sessions_are_read_from_any_depth(tmp_path: pathlib.Path) -> None:
@@ -43,7 +45,9 @@ def test_desktop_sessions_skips_records_that_cannot_be_read(
     tmp_path: pathlib.Path,
 ) -> None:
     _write_record(tmp_path, "local_a.json", {"cliSessionId": "a"})
-    _ = (tmp_path / "local_bad.json").write_text("{not json", encoding="utf-8")
+    _ = (tmp_path / "local_bad.json").write_text(
+        "{not json", encoding="utf-8", newline="\n"
+    )
     _write_record(tmp_path, "local_list.json", ["cliSessionId"])
     _write_record(tmp_path, "local_number.json", {"cliSessionId": 5})
 
@@ -128,12 +132,14 @@ def test_resume_each_goes_on_after_a_session_that_cannot_be_resumed(
         "last": tmp_path,
     }
     tried: list[str] = []
+    # Python words this error's message differently from one version to another.
+    exit_error = subprocess.CalledProcessError(1, ["claude"])
 
     def resume(session_id: str, cwd: pathlib.Path) -> None:
         assert cwd == tmp_path
         tried.append(session_id)
         if session_id == "exits_with_error":
-            raise subprocess.CalledProcessError(1, ["claude"])
+            raise exit_error
         if session_id == "directory_gone":
             raise ValueError("ran in a directory that does not exist here")
         if session_id == "cannot_run":
@@ -144,7 +150,7 @@ def test_resume_each_goes_on_after_a_session_that_cannot_be_resumed(
     assert tried == list(resumable)
     assert resumed == ["first", "last"]
     assert failed == {
-        "exits_with_error": "Command '['claude']' returned non-zero exit status 1.",
+        "exits_with_error": str(exit_error),
         "directory_gone": "ran in a directory that does not exist here",
         "cannot_run": "access denied",
     }

@@ -21,7 +21,6 @@ other way makes them differ from it.
 import dataclasses
 import hashlib
 import json
-import locale
 import os
 import pathlib
 import re
@@ -36,7 +35,7 @@ from pydantic import BaseModel, ValidationError, field_validator
 from fogies.age_key import generate_age_key, validate_age_key
 from fogies.config import load_config, resolve_config_path
 from fogies.templates import claude_sync_toml_template_factory
-from fogies.tools.aws_environ import AwsProfile, load_aws_profile_from_config
+from fogies.tools.aws_environ import AwsProfile, aws_profile_from_config
 from fogies.tools.command import CommandParams, command_run
 from fogies.tools.go import go
 
@@ -71,14 +70,9 @@ _KEY_FILE_NAME = "age-key.txt"
 def _symbol(symbol: str) -> str:
     """Return the pattern of a symbol that begins a line, and the space after it.
 
-    claude-sync prints it as UTF-8, which reaches here decoded as the locale
-    decodes bytes (e.g., cp1252 on Windows, unless it is UTF-8), so it is also
-    matched as that.
+    claude-sync prints it as UTF-8, which command_run decodes as UTF-8.
     """
-    variants = {symbol}
-    for encoding in {"cp1252", locale.getpreferredencoding(False)}:
-        variants.add(symbol.encode("utf-8").decode(encoding, errors="replace"))
-    return "(?:{}) ".format("|".join(re.escape(v) for v in sorted(variants)))
+    return "{} ".format(re.escape(symbol))
 
 
 _DONE = _symbol("✓")
@@ -597,8 +591,8 @@ def configure_claude_sync(
 
     # The key in the config, or a new one if it has none.
     config = load_claude_sync_config(path=claude_sync_config_path)
-    aws_profile = load_aws_profile_from_config(
-        config_path=aws_config_path, profile_name=config.aws_profile
+    aws_profile = aws_profile_from_config(
+        aws_config_path=aws_config_path, profile_name=config.aws_profile
     )
     generated_age_key = config.age_key is None
     age_key = generate_age_key() if config.age_key is None else config.age_key

@@ -1,5 +1,6 @@
 """Helper for running a task in a new terminal."""
 
+import ctypes
 import os
 import pathlib
 import platform
@@ -42,6 +43,21 @@ def _is_new_terminal(command_line: list[str]) -> bool:
     can spawn a terminal of its own.
     """
     return os.environ.get(_NEW_TERMINAL_VARIABLE) == " ".join(command_line)
+
+
+def _enable_ctrl_c() -> None:
+    """Make Ctrl+C stop what runs in this terminal, which on Windows it may not.
+
+    A process started in a new process group, as some launchers start a shell,
+    ignores Ctrl+C, and so do the processes it starts, all the way down to the
+    command in a new terminal. That flag is the process's own to clear, which
+    this does, for it and for what it starts.
+    """
+    if sys.platform == "win32":
+        # A ctypes call, which is untyped.
+        _ = ctypes.windll.kernel32.SetConsoleCtrlHandler(  # pyright: ignore[reportAny]
+            None, False
+        )
 
 
 def _cmd_quote(argument: str) -> str:
@@ -96,6 +112,7 @@ def spawn_new_terminal(context: Context) -> bool:
     """
     command_line = _invoke_command_line()
     if _is_new_terminal(command_line):
+        _enable_ctrl_c()
         return True
 
     flag = " ".join(command_line)
@@ -139,7 +156,7 @@ def spawn_new_terminal(context: Context) -> bool:
             shlex.join(command_line),
         ]
         _ = path_command.write_text(
-            "".join(line + "\n" for line in lines), encoding="utf-8"
+            "".join(line + "\n" for line in lines), encoding="utf-8", newline="\n"
         )
         path_command.chmod(path_command.stat().st_mode | stat.S_IXUSR)
 

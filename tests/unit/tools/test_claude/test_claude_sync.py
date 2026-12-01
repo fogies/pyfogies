@@ -70,15 +70,6 @@ def _green(text: str) -> str:
     return "\x1b[32m" + text + "\x1b[0m"
 
 
-def _garbled(text: str) -> str:
-    """Decode text as it is on Windows when the locale is not UTF-8.
-
-    claude-sync prints UTF-8, and its symbols (e.g., a tick) come out as other
-    characters, which is also how a pytest run on Windows sees them.
-    """
-    return text.encode("utf-8").decode("cp1252")
-
-
 def _push_had_errors(output: str) -> bool:
     return _had_errors(command="push", output=output)
 
@@ -155,6 +146,7 @@ aws_secret_access_key = "{}"
             _AWS_PROFILE.aws_secret_access_key,
         ),
         encoding="utf-8",
+        newline="\n",
     )
     return path
 
@@ -171,7 +163,7 @@ scope = "sessions"
 """.format(_AWS_PROFILE.name)
     if age_key is not None:
         text += 'age_key = "{}"\n'.format(age_key)
-    _ = path.write_text(text, encoding="utf-8")
+    _ = path.write_text(text, encoding="utf-8", newline="\n")
     return path
 
 
@@ -353,7 +345,7 @@ def test_configure_claude_sync_refuses_a_different_key_and_changes_nothing(
     key_path = claude_sync_files_dir / _KEY_FILE_NAME
     yaml_path = claude_sync_files_dir / _YAML_FILE_NAME
     claude_sync_files_dir.mkdir()
-    _ = key_path.write_text(_OTHER_KEY + "\n", encoding="utf-8")
+    _ = key_path.write_text(_OTHER_KEY + "\n", encoding="utf-8", newline="\n")
 
     with pytest.raises(ValueError, match="does not match"):
         _ = configure_claude_sync(
@@ -378,8 +370,8 @@ def test_configure_claude_sync_replaces_what_differs_when_forced(
     key_path = claude_sync_files_dir / _KEY_FILE_NAME
     yaml_path = claude_sync_files_dir / _YAML_FILE_NAME
     claude_sync_files_dir.mkdir()
-    _ = key_path.write_text(_OTHER_KEY + "\n", encoding="utf-8")
-    _ = yaml_path.write_text("something: else\n", encoding="utf-8")
+    _ = key_path.write_text(_OTHER_KEY + "\n", encoding="utf-8", newline="\n")
+    _ = yaml_path.write_text("something: else\n", encoding="utf-8", newline="\n")
 
     _ = configure_claude_sync(
         claude_sync_config_path=claude_sync_config_path,
@@ -401,7 +393,7 @@ def test_update_claude_sync_config_updates_what_a_redirect_points_to(
     redirect_path = tmp_path / "project" / "claude-sync.toml"
     redirect_path.parent.mkdir()
     redirect_text = 'redirect = "../shared/claude-sync.toml"\n'
-    _ = redirect_path.write_text(redirect_text, encoding="utf-8")
+    _ = redirect_path.write_text(redirect_text, encoding="utf-8", newline="\n")
 
     update_claude_sync_config(path=redirect_path, age_key=_KEY)
 
@@ -462,7 +454,6 @@ def test_claude_sync_list_conflicts_is_read_as_it_is_printed(
         (_REBUILT, False, True),
         (_green("✓") + " Already up to date\n\n" + _REBUILT, False, True),
         (_PULL_WITH_A_CONFLICT_AND_AN_ERROR + _REBUILT, True, True),
-        (_garbled(_PULL_WITH_A_CONFLICT_AND_AN_ERROR + _REBUILT), True, True),
         # A pull that downloaded, but did not go on to rebuild the history.
         (_green("✓") + " Pull complete: 2 downloaded\n", False, False),
     ],
@@ -470,7 +461,6 @@ def test_claude_sync_list_conflicts_is_read_as_it_is_printed(
         "nothing to download",
         "up to date",
         "conflict and error",
-        "conflict and error, decoded as cp1252",
         "stopped",
     ],
 )
@@ -485,12 +475,10 @@ def test_pull_output_is_understood(output: str, errors: bool, finished: bool) ->
     [
         ("\r" + _green("✓") + " No changes to push\n\n", False),
         (_PUSH_WITH_AN_ERROR, True),
-        (_garbled(_PUSH_WITH_AN_ERROR), True),
     ],
     ids=[
         "no changes",
         "uploads, a delete and an error",
-        "uploads, a delete and an error, decoded as cp1252",
     ],
 )
 def test_push_output_is_understood(output: str, errors: bool) -> None:
@@ -528,15 +516,19 @@ def test_is_first_pull(claude_sync_files_dir: pathlib.Path) -> None:
 
     claude_sync_files_dir.mkdir()
     state_path = claude_sync_files_dir / "state.json"
-    _ = state_path.write_text('{"files": {}}', encoding="utf-8")
+    _ = state_path.write_text('{"files": {}}', encoding="utf-8", newline="\n")
     assert is_first_pull()
 
-    _ = state_path.write_text('{"files": {"a.jsonl": {"hash": "x"}}}', encoding="utf-8")
+    _ = state_path.write_text(
+        '{"files": {"a.jsonl": {"hash": "x"}}}', encoding="utf-8", newline="\n"
+    )
     assert not is_first_pull()
 
     # A file recorded in some other form is still recorded, as being wrong the
     # other way forces a pull over what has been synced before.
-    _ = state_path.write_text('{"files": {"a.jsonl": {}}}', encoding="utf-8")
+    _ = state_path.write_text(
+        '{"files": {"a.jsonl": {}}}', encoding="utf-8", newline="\n"
+    )
     assert not is_first_pull()
 
 
@@ -546,7 +538,9 @@ def test_is_first_pull_is_not_guessed_if_the_record_is_not_understood(
 ) -> None:
     """A record that is there but not understood is not taken to be none."""
     claude_sync_files_dir.mkdir()
-    _ = (claude_sync_files_dir / "state.json").write_text(text, encoding="utf-8")
+    _ = (claude_sync_files_dir / "state.json").write_text(
+        text, encoding="utf-8", newline="\n"
+    )
 
     with pytest.raises(ValueError, match="not understood"):
         _ = is_first_pull()
@@ -656,6 +650,7 @@ def _record_upload(name: str, content: bytes) -> pathlib.Path:
     _ = path.write_text(
         json.dumps({"files": {name: {"hash": hashlib.sha256(content).hexdigest()}}}),
         encoding="utf-8",
+        newline="\n",
     )
     return path
 
@@ -835,7 +830,7 @@ def _configure_scope(scope: Literal["full", "sessions"] | None) -> None:
     directory = claude_sync_files_directory()
     directory.mkdir(parents=True, exist_ok=True)
     _ = (directory / _YAML_FILE_NAME).write_text(
-        render_claude_sync_yaml(config, _AWS_PROFILE), encoding="utf-8"
+        render_claude_sync_yaml(config, _AWS_PROFILE), encoding="utf-8", newline="\n"
     )
 
 

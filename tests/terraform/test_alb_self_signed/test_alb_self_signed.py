@@ -1,7 +1,5 @@
 """Test Terraform ALB module with a self-signed certificate."""
 
-import pathlib
-
 import requests
 
 from fogies.boto_clients import boto_client_elbv2
@@ -63,16 +61,11 @@ def test_alb_http_redirects_to_https(
 
 def test_alb_https_reachable(
     pyfogies_test_alb_self_signed: PyfogiesTestAlbSelfSignedOutput,
-    tmp_path: pathlib.Path,
 ) -> None:
     """HTTPS is reachable and returns the fixed-response body containing the ALB ARN."""
-    assert pyfogies_test_alb_self_signed.alb.certificate_pem is not None
-    pem_path = tmp_path / "certificate.pem"
-    _ = pem_path.write_text(pyfogies_test_alb_self_signed.alb.certificate_pem)
-
     https_response = requests.get(
         "https://{}".format(pyfogies_test_alb_self_signed.alb.alb_dns_name),
-        verify=str(pem_path),
+        verify=str(pyfogies_test_alb_self_signed.certificate_pem_path),
         timeout=5,
     )
     assert (

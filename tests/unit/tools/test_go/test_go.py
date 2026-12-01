@@ -32,4 +32,4 @@ def test_go_install_builds_and_runs_local_module(tmp_path: pathlib.Path) -> None
             args=[str(marker_path)],
         )
         assert run_result.exited == 0
-        assert marker_path.read_text() == "fogies-test-go-valid"
+        assert marker_path.read_text(encoding="utf-8") == "fogies-test-go-valid"

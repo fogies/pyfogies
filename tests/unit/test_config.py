@@ -14,7 +14,7 @@ class _Config(BaseModel):
 
 def _write(path: pathlib.Path, text: str) -> pathlib.Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    _ = path.write_text(text, encoding="utf-8")
+    _ = path.write_text(text, encoding="utf-8", newline="\n")
     return path
 
 

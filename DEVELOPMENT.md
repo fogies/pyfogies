@@ -6,7 +6,7 @@
 
   <https://www.python.org/>
 
-  Development uses version >= 3.14.
+  Development uses version >= 3.15.
 
   On Windows, development uses Python Install Manager:
   

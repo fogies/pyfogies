@@ -2,8 +2,9 @@
 Tasks for building and publishing with Poetry.
 """
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable, cast
+from typing import cast
 
 from invoke.collection import Collection
 from invoke.context import Context
@@ -43,7 +44,7 @@ def get_task_build() -> Task[Callable[[Context], None]]:
     return cast(Task[Callable[[Context], None]], task_build)
 
 
-def get_task_publish(*, secrets_poetry_path: Path) -> Task[Callable[[Context], None]]:
+def get_task_publish(*, poetry_config_path: Path) -> Task[Callable[[Context], None]]:
     @task(
         name="publish", auto_shortflags=False
     )  # pyright: ignore[reportUntypedFunctionDecorator]
@@ -52,7 +53,7 @@ def get_task_publish(*, secrets_poetry_path: Path) -> Task[Callable[[Context], N
         Publish package to PyPI.
         """
         poetry_config = load_config(
-            path=secrets_poetry_path,
+            path=poetry_config_path,
             model=_PoetryConfig,
             template_factory=poetry_toml_template_factory,
         )
@@ -74,14 +75,14 @@ def get_task_publish(*, secrets_poetry_path: Path) -> Task[Callable[[Context], N
     return cast(Task[Callable[[Context], None]], task_publish)
 
 
-def get_collection(*, secrets_poetry_path: Path) -> Collection:
+def get_collection(*, poetry_config_path: Path) -> Collection:
     """
     Get a collection of tasks.
     """
     namespace = Collection("poetry")
 
     task_build = get_task_build()
-    task_publish = get_task_publish(secrets_poetry_path=secrets_poetry_path)
+    task_publish = get_task_publish(poetry_config_path=poetry_config_path)
 
     namespace.add_task(task_build)
     namespace.add_task(task_publish)

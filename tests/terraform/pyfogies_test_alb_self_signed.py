@@ -34,9 +34,16 @@ _TEST_ALB_SELF_SIGNED_TAGS = {"Project": "pyfogies-test-alb-self-signed"}
 _TEST_ALB_SELF_SIGNED_MODULE = pathlib.Path(__file__).parent / "test_alb_self_signed"
 
 
-class PyfogiesTestAlbSelfSignedOutput(BaseModel):
+class _PyfogiesTestAlbSelfSignedTerraformOutput(BaseModel):
     alb: AlbOutput
     alb_security_group_id: str
+
+
+class PyfogiesTestAlbSelfSignedOutput(_PyfogiesTestAlbSelfSignedTerraformOutput):
+    """What the fixture provides: the module's output, and what tests verify it with."""
+
+    # The ALB's self-signed certificate, for a request to verify the ALB with.
+    certificate_pem_path: pathlib.Path
 
 
 class _TestAlbSelfSignedVars(BaseModel):
@@ -47,14 +54,36 @@ class _TestAlbSelfSignedVars(BaseModel):
     tags: dict[str, str] = {}
 
 
-def _wait_for_alb(dns_name: str) -> None:
+def _write_certificate_pem(alb: AlbOutput, path: pathlib.Path) -> pathlib.Path:
+    """Write the ALB's self-signed certificate to *path*, and return it.
+
+    `requests` verifies against a file, not against the certificate's text.
+    """
+    assert alb.certificate_pem is not None
+    _ = path.write_text(alb.certificate_pem, encoding="utf-8", newline="\n")
+    return path
+
+
+def _wait_for_listener(*, url: str, verify: str) -> None:
+    """Poll *url* until it answers.
+
+    Any HTTP status counts as an answer; the tests assert on the responses.
+    """
     for attempt in ready_poll(
         exceptions=READY_POLL_EXCEPTIONS_HTTP, timing=READY_POLL_TIMING_LONG
     ):
         with attempt:
-            _ = requests.get(
-                "http://{}".format(dns_name), timeout=5, allow_redirects=False
-            )
+            _ = requests.get(url, verify=verify, timeout=5, allow_redirects=False)
+
+
+def _wait_for_alb(dns_name: str, certificate_pem_path: pathlib.Path) -> None:
+    """Wait until both the HTTP and the HTTPS listener respond."""
+    _wait_for_listener(
+        url="http://{}".format(dns_name), verify=str(certificate_pem_path)
+    )
+    _wait_for_listener(
+        url="https://{}".format(dns_name), verify=str(certificate_pem_path)
+    )
 
 
 @pytest.fixture(scope="session")
@@ -106,8 +135,15 @@ def pyfogies_test_alb_self_signed(
             apply_params=ApplyParams(auto_approve=True),
             destroy_on_exit=True,
             destroy_params=DestroyParams(auto_approve=True),
-            output_model=PyfogiesTestAlbSelfSignedOutput,
+            output_model=_PyfogiesTestAlbSelfSignedTerraformOutput,
         ) as tf_output,
     ):
-        _wait_for_alb(tf_output.alb.alb_dns_name)
-        yield tf_output
+        certificate_pem_path = _write_certificate_pem(
+            tf_output.alb, tmp_path / "certificate.pem"
+        )
+        _wait_for_alb(tf_output.alb.alb_dns_name, certificate_pem_path)
+        yield PyfogiesTestAlbSelfSignedOutput(
+            alb=tf_output.alb,
+            alb_security_group_id=tf_output.alb_security_group_id,
+            certificate_pem_path=certificate_pem_path,
+        )

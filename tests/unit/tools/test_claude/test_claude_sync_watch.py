@@ -108,15 +108,15 @@ def test_newest_change(tmp_path: pathlib.Path) -> None:
     project = tmp_path / "projects" / "demo"
     project.mkdir(parents=True)
     session = project / "a.jsonl"
-    _ = session.write_text("a", encoding="utf-8")
+    _ = session.write_text("a", encoding="utf-8", newline="\n")
     os.utime(session, (100, 100))
     history = tmp_path / "history.jsonl"
-    _ = history.write_text("h", encoding="utf-8")
+    _ = history.write_text("h", encoding="utf-8", newline="\n")
     os.utime(history, (200, 200))
     # Not polled, however recent.
     other = tmp_path / "plugins" / "p.txt"
     other.parent.mkdir()
-    _ = other.write_text("p", encoding="utf-8")
+    _ = other.write_text("p", encoding="utf-8", newline="\n")
     os.utime(other, (900, 900))
     # Directories are older than the files they were made for.
     for directory in (project, project.parent):
@@ -136,7 +136,7 @@ def test_newest_change_finds_a_file_however_deep(tmp_path: pathlib.Path) -> None
     deep = tmp_path / "projects" / "demo" / "a" / "subagents" / "agent.jsonl"
     deep.parent.mkdir(parents=True)
     for path, modified in ((shallow, 100), (deep, 300)):
-        _ = path.write_text("{}", encoding="utf-8")
+        _ = path.write_text("{}", encoding="utf-8", newline="\n")
         os.utime(path, (modified, modified))
     # Directories are older than the files they were made for.
     for directory in tmp_path.rglob("*"):
@@ -244,7 +244,7 @@ def test_watch_tries_again_soon_after_a_sync_goes_wrong(
     def change_after_the_first_sync(now: float) -> None:
         # Once, a moment after the first sync, which has nothing to sync.
         if len(attempts) == 1 and not history.exists():
-            _ = history.write_text("changed", encoding="utf-8")
+            _ = history.write_text("changed", encoding="utf-8", newline="\n")
             os.utime(history, (now, now))
 
     clock.on_sleep = change_after_the_first_sync

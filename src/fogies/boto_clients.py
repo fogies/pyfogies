@@ -1,10 +1,8 @@
 """Typed factories for boto3 clients."""
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING
 
-import boto3
+lazy import boto3
 
 if TYPE_CHECKING:
     from mypy_boto3_ec2.client import EC2Client

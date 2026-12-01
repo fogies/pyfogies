@@ -43,6 +43,23 @@ Entries are described as:
 - Reworked: something that exists was changed, with potential change in behavior.
 -->
 
+## [0.0.0-dev.14] (2026-11-30)
+
+### Changed
+- Updated to require Python 3.15. ([#14](https://github.com/fogies/pyfogies/pull/14))
+- Updated dependencies. ([#14](https://github.com/fogies/pyfogies/pull/14))
+- Updated tasks to use lazy import of expensive modules. ([#14](https://github.com/fogies/pyfogies/pull/14))
+- Updated scripts to use `poetry sync`. ([#14](https://github.com/fogies/pyfogies/pull/14))
+- Updated `spawn_new_terminal` to support Ctrl+C on Windows. ([#14](https://github.com/fogies/pyfogies/pull/14))
+- Refactored library and tests to explicitly use UTF-8 encoding and newline. ([#14](https://github.com/fogies/pyfogies/pull/14))
+- Refactored naming of configuration paths. ([#14](https://github.com/fogies/pyfogies/pull/14))
+
+### Fixed
+- Fixed undeclared dependencies on `colorama` and `boto3` stubs. ([#14](https://github.com/fogies/pyfogies/pull/14))
+
+### Tests
+- Reworked the self-signed ALB fixture. ([#14](https://github.com/fogies/pyfogies/pull/14))
+
 ## [0.0.0-dev.13] (2026-11-27)
 
 ### Added

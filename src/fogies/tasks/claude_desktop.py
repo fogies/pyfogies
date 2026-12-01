@@ -10,10 +10,10 @@ import pathlib
 from collections.abc import Callable
 from typing import cast
 
-from claude_agent_sdk import list_sessions
 from invoke.collection import Collection
 from invoke.context import Context
 from invoke.tasks import Task, task
+lazy from claude_agent_sdk import list_sessions
 
 from fogies.tools.claude_code import claude_code
 from fogies.tools.claude_desktop import (
